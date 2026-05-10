@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ChurnGuard — Predict whether a customer is likely to leave using machine learning. Simple, fast, insightful.">
+    <title>ChurnGuard — Customer Churn Predictor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark glass-nav" id="main-nav">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-shield-check me-2"></i>ChurnGuard
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/"><i class="bi bi-person-check me-1"></i>Predict</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard"><i class="bi bi-graph-up me-1"></i>Insights</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/batch"><i class="bi bi-people me-1"></i>Batch</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero-section">
+        <div class="container text-center">
+            <div class="hero-greeting">
+                👋 Hey there!
+            </div>
+            <h1 class="hero-title" id="page-heading">
+                Let's check on your <span class="gradient-text">customer</span>
+            </h1>
+            <p class="hero-subtitle">
+                Fill in what you know about the customer below, and we'll predict how likely they are to leave. No jargon, just clear answers.
+            </p>
+        </div>
+    </section>
+
+    <!-- FORM -->
+    <section class="py-5">
+        <div class="container">
+            <form action="/predict" method="POST" id="prediction-form">
+
+                <!-- Demographics -->
+                <div class="form-section glass-card mb-4 fade-in-up stagger-1">
+                    <h4 class="form-section-title">
+                        <i class="bi bi-person-heart"></i> Who is this customer?
+                    </h4>
+                    <p class="section-helper">Basic info about the person — helps us understand their profile.</p>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label" for="gender">Gender</label>
+                            <select class="form-select" name="gender" id="gender">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="SeniorCitizen">Senior Citizen?</label>
+                            <select class="form-select" name="SeniorCitizen" id="SeniorCitizen">
+                                <option value="0">No</option>
+                                <option value="1">Yes</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="Partner">Has a partner?</label>
+                            <select class="form-select" name="Partner" id="Partner">
+                                <option value="No">No</option>
+                                <option value="Yes">Yes</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="Dependents">Has dependents?</label>
+                            <select class="form-select" name="Dependents" id="Dependents">
+                                <option value="No">No</option>
+                                <option value="Yes">Yes</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account -->
+                <div class="form-section glass-card mb-4 fade-in-up stagger-2">
+                    <h4 class="form-section-title">
+                        <i class="bi bi-calendar-heart"></i> How long have they been with us?
+                    </h4>
+                    <p class="section-helper">Their account history and what they pay — key churn signals.</p>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label" for="tenure">Months with us</label>
+                            <input type="number" class="form-control" name="tenure" id="tenure"
+                                   value="12" min="0" max="72" required>
+                            <div class="range-hint">How many months they've stayed (0–72)</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="Contract">Contract type</label>
+                            <select class="form-select" name="Contract" id="Contract">
+                                <option value="Month-to-month">Month-to-month</option>
+                                <option value="One year">One year</option>
+                                <option value="Two year">Two year</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="MonthlyCharges">Monthly bill ($)</label>
+                            <input type="number" class="form-control" name="MonthlyCharges" id="MonthlyCharges"
+                                   value="50.00" min="0" max="200" step="0.01" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="TotalCharges">Total paid so far ($)</label>
+                            <input type="number" class="form-control" name="TotalCharges" id="TotalCharges"
+                                   value="" min="0" step="0.01" placeholder="We'll calculate this">
+                            <div class="range-hint">Leave blank — we'll figure it out</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Billing -->
+                <div class="form-section glass-card mb-4 fade-in-up stagger-3">
+                    <h4 class="form-section-title">
+                        <i class="bi bi-wallet2"></i> How do they pay?
+                    </h4>
+                    <p class="section-helper">Payment habits can reveal a lot about customer commitment.</p>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="PaperlessBilling">Paperless billing?</label>
+                            <select class="form-select" name="PaperlessBilling" id="PaperlessBilling">
+                                <option value="No">No — gets paper bills</option>
+                                <option value="Yes">Yes — all digital</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="PaymentMethod">Payment method</label>
+                            <select class="form-select" name="PaymentMethod" id="PaymentMethod">
+                                <option value="Electronic check">Electronic check</option>
+                                <option value="Mailed check">Mailed check</option>
+                                <option value="Bank transfer (automatic)">Bank transfer (automatic)</option>
+                                <option value="Credit card (automatic)">Credit card (automatic)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Services -->
+                <div class="form-section glass-card mb-4 fade-in-up stagger-4">
+                    <h4 class="form-section-title">
+                        <i class="bi bi-stars"></i> What services do they use?
+                    </h4>
+                    <p class="section-helper">More services often means a stickier customer. Let's see what they've got.</p>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label" for="PhoneService">Phone service</label>
+                            <select class="form-select" name="PhoneService" id="PhoneService">
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="MultipleLines">Multiple lines</label>
+                            <select class="form-select" name="MultipleLines" id="MultipleLines">
+                                <option value="No">No</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No phone service">No phone service</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="InternetService">Internet service</label>
+                            <select class="form-select" name="InternetService" id="InternetService">
+                                <option value="DSL">DSL</option>
+                                <option value="Fiber optic">Fiber optic</option>
+                                <option value="No">No internet</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-4">
+                            <label class="form-label" for="OnlineSecurity">Online security</label>
+                            <select class="form-select" name="OnlineSecurity" id="OnlineSecurity">
+                                <option value="No">No</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No internet service">No internet</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="OnlineBackup">Online backup</label>
+                            <select class="form-select" name="OnlineBackup" id="OnlineBackup">
+                                <option value="No">No</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No internet service">No internet</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="DeviceProtection">Device protection</label>
+                            <select class="form-select" name="DeviceProtection" id="DeviceProtection">
+                                <option value="No">No</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No internet service">No internet</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-4">
+                            <label class="form-label" for="TechSupport">Tech support</label>
+                            <select class="form-select" name="TechSupport" id="TechSupport">
+                                <option value="No">No</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No internet service">No internet</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="StreamingTV">Streaming TV</label>
+                            <select class="form-select" name="StreamingTV" id="StreamingTV">
+                                <option value="No">No</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No internet service">No internet</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="StreamingMovies">Streaming movies</label>
+                            <select class="form-select" name="StreamingMovies" id="StreamingMovies">
+                                <option value="No">No</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No internet service">No internet</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit -->
+                <div class="text-center mt-4 fade-in-up">
+                    <button type="submit" class="btn btn-predict" id="predict-button">
+                        <i class="bi bi-lightning-charge-fill me-2"></i>Check this customer
+                    </button>
+                    <p class="text-muted small mt-3">Takes about 1 second — we'll show you the result right away.</p>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="glass-footer">
+        <div class="container text-center">
+            <p class="mb-1">
+                <i class="bi bi-shield-check me-1"></i>
+                <strong>ChurnGuard</strong> — Keeping customers happy, one prediction at a time.
+            </p>
+            <p class="text-muted small mb-0">
+                Built with ❤️ using Scikit-learn, XGBoost & Flask
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

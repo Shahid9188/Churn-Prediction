@@ -1,0 +1,46 @@
+# ============================================
+# Customer Churn Prediction — .gitignore
+# ============================================
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# --- Virtual Environment ---
+venv/
+env/
+.venv/
+
+# --- IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+
+# --- Models (large binary files) ---
+models/*.joblib
+models/*.pkl
+
+# --- Data (optional, uncomment if dataset is large) ---
+data/*.csv
+
+# --- Outputs ---
+outputs/*.png
+outputs/*.jpg
+
+# --- Environment variables ---
+.env
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+
+# --- Distribution ---
+dist/
+build/
+*.egg-info/
